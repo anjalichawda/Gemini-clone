@@ -1,28 +1,35 @@
-import React, { useState } from 'react'
+import React, { useContext, useState } from 'react'
 import './Sidebar.css'
 import { assets } from '../../assets/assets'
+import { Context } from '../../context/Context'
 const Sidebar = () => {
 
     const [extended, setExtended] = useState(false)
-
-
+    const { onSent, prevPrompt, setrecentPrompt,newchat } = useContext(Context)
+    const loadPrompt = async(prompt)=>{
+        setrecentPrompt(prompt)
+        await onSent(prompt)
+    }
 
 
     return (
         <div className='sidebar'>
             <div className="top">
                 <img onClick={()=>setExtended(prev=>!prev)} className='menu' src={assets.menu_icon} alt="" />
-                <div className="new-chat">
+                <div onClick={()=>newchat()} className="new-chat">
                     <img src={assets.plus_icon} alt="" />
                     {extended ? <p>new chat</p> : null}
                 </div>
                 {extended ?
                     <div className="recent">
                         <p className='recent-title'> Recent</p>
-                        <div className="recent-entry">
+                        {prevPrompt.map((item,index)=>{
+                            return(<div onClick={()=>loadPrompt(item)} className="recent-entry">
                             <img src={assets.message_icon} alt="" />
-                            <p>what is react...</p>
-                        </div>
+                            <p>{item.slice(0,18)}...</p>
+                        </div>)
+                        })}
+                        
                     </div>
                     : null}
             </div>
